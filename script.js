@@ -175,7 +175,22 @@ function retireEconomyHomeSetupOffer() {
     return false;
 }
 
+function isPausedMedlineBed(item) {
+    const name = String(item?.name || item?.equipment || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    return ["medline medlite homecare bed rental","medline bariatric homecare bed rental"].includes(name);
+}
+
+function removePausedMedlineBedsFromCart() {
+    const cart = getStoredCart();
+    const remaining = cart.filter(item => !isPausedMedlineBed(item));
+    if (remaining.length === cart.length) return;
+    localStorage.setItem('pricingCartItems', JSON.stringify(remaining));
+    localStorage.removeItem('checkoutSnapshotTotal');
+    saveCheckoutSnapshot(remaining);
+}
+
 // Run before cart rendering and checkout listeners.
+removePausedMedlineBedsFromCart();
 retireEconomyHomeSetupOffer();
 
 function initAutomatedOrderRequest() {

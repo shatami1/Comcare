@@ -96,6 +96,11 @@ function getSquareConfigIssue({ accessToken, locationId }) {
     return '';
 }
 
+function isPausedMedlineBed(item) {
+    const name = String(item?.name || item?.equipment || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    return ["medline medlite homecare bed rental","medline bariatric homecare bed rental"].includes(name);
+}
+
 function buildSquareLineItems(items) {
     return (Array.isArray(items) ? items : [])
         .map((item) => {
@@ -296,6 +301,10 @@ module.exports = async (req, res) => {
 
     try {
         const { items, subscription } = getRequestBody(req);
+        if (Array.isArray(items) && items.some(isPausedMedlineBed)) {
+            res.status(400).json({ error: 'Medline bed rentals are paused. Remove the bed from your cart before checking out.' });
+            return;
+        }
         const result = subscription
             ? await createRecoverySubscriptionCheckout(subscription, req)
             : await createCheckoutSession(items, req);
